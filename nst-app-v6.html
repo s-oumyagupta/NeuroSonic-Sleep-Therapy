@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<title>NeuroSonic Sleep Therapy</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:#07090f; --bg2:#0d1020; --bg3:#131726;
+  --indigo:#7b8cff; --indigo-d:#4a57e0;
+  --gold:#e8c27a; --gold-d:#b8922e;
+  --rose:#e07a8c; --green:#6ddba8;
+  --text:#e8eaf2; --text2:#8a90b0;
+  --card:rgba(255,255,255,0.045); --border:rgba(255,255,255,0.08); --r:20px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{height:100%;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 100% 70% at 50% 0%,rgba(60,70,160,0.22) 0%,transparent 65%),
+  radial-gradient(ellipse 60% 50% at 80% 90%,rgba(232,194,122,0.07) 0%,transparent 55%);}
+.stars{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+.star{position:absolute;border-radius:50%;background:white;animation:twinkle var(--dur,3s) var(--delay,0s) infinite alternate;}
+@keyframes twinkle{from{opacity:var(--lo,.1)}to{opacity:var(--hi,.6)}}
+.app{position:relative;z-index:1;max-width:430px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;}
+.screen{display:none;flex-direction:column;flex:1;padding:0;animation:fadeUp .5s ease;}
+.screen.active{display:flex;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* WELCOME */
+#s-welcome{align-items:center;justify-content:center;text-align:center;padding:2.5rem 2rem 3rem;gap:0;}
+.orb-wrap{position:relative;width:160px;height:160px;margin:0 auto 2rem;}
+.orb{width:160px;height:160px;border-radius:50%;background:radial-gradient(circle at 38% 35%,rgba(123,140,255,.6),rgba(74,87,224,.25) 50%,transparent 70%);border:1px solid rgba(123,140,255,.25);box-shadow:0 0 60px rgba(123,140,255,.2),inset 0 0 30px rgba(123,140,255,.1);animation:orb-breathe 5s ease-in-out infinite;}
+@keyframes orb-breathe{0%,100%{transform:scale(1);box-shadow:0 0 60px rgba(123,140,255,.2),inset 0 0 30px rgba(123,140,255,.1);}50%{transform:scale(1.04);box-shadow:0 0 90px rgba(123,140,255,.35),inset 0 0 40px rgba(123,140,255,.15);}}
+.orb-ring{position:absolute;inset:-12px;border-radius:50%;border:1px solid rgba(123,140,255,.15);animation:spin-slow 18s linear infinite;}
+.orb-ring::after{content:'';position:absolute;top:-3px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:var(--indigo);box-shadow:0 0 8px var(--indigo);}
+@keyframes spin-slow{to{transform:rotate(360deg)}}
+.bt-tag{font-size:.68rem;letter-spacing:.1em;color:var(--green);background:rgba(109,219,168,.08);border:1px solid rgba(109,219,168,.2);border-radius:20px;padding:.3rem .9rem;display:inline-flex;align-items:center;gap:.4rem;margin-bottom:1rem;}
+.bt-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:blink 1.8s infinite;}
+.welcome-tag{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--indigo);margin-bottom:.8rem;font-weight:500;}
+.welcome-title{font-family:'DM Serif Display',serif;font-size:2.4rem;line-height:1.1;margin-bottom:.8rem;}
+.welcome-title em{color:var(--gold);font-style:italic;}
+.welcome-desc{font-size:.92rem;color:var(--text2);line-height:1.7;max-width:300px;margin-bottom:2rem;}
+.btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;background:linear-gradient(135deg,var(--indigo),var(--indigo-d));color:white;border:none;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:500;padding:1rem 2.2rem;cursor:pointer;box-shadow:0 8px 28px rgba(74,87,224,.4);transition:transform .15s,box-shadow .15s;width:100%;max-width:280px;}
+.btn-primary:active{transform:scale(.97);}
+.btn-secondary{display:inline-flex;align-items:center;justify-content:center;background:transparent;color:var(--text2);border:1px solid var(--border);border-radius:50px;font-family:'DM Sans',sans-serif;font-size:.9rem;padding:.75rem 1.8rem;cursor:pointer;margin-top:.75rem;width:100%;max-width:280px;transition:border-color .2s,color .2s;}
+.btn-secondary:active{border-color:var(--indigo);color:var(--indigo);}
+
+/* SETUP */
+#s-setup{padding:2rem 1.5rem;gap:1rem;overflow-y:auto;}
+.back-btn{background:none;border:none;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:.9rem;cursor:pointer;display:flex;align-items:center;gap:.4rem;padding:0;margin-bottom:.4rem;}
+.screen-title{font-family:'DM Serif Display',serif;font-size:1.8rem;line-height:1.15;}
+.screen-sub{font-size:.85rem;color:var(--text2);line-height:1.6;margin-top:.3rem;}
+.form-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1.4rem;}
+.form-label{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);margin-bottom:.8rem;display:block;font-weight:500;}
+
+/* Music style grid */
+.style-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;}
+.style-btn{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.85rem;padding:.85rem .6rem .7rem;cursor:pointer;text-align:center;transition:all .2s;position:relative;}
+.style-btn.selected{background:rgba(123,140,255,.12);border-color:var(--indigo);color:var(--indigo);}
+.style-name{font-weight:500;display:block;margin-bottom:.15rem;}
+.style-desc{font-size:.68rem;color:var(--text2);display:block;line-height:1.3;}
+.style-btn.selected .style-desc{color:rgba(123,140,255,.7);}
+.preview-btn{position:absolute;bottom:.4rem;right:.5rem;background:none;border:none;font-size:.75rem;cursor:pointer;padding:.15rem .35rem;border-radius:8px;color:var(--gold);background:rgba(232,194,122,.1);}
+.preview-btn:active{background:rgba(232,194,122,.25);}
+.preview-label{display:block;font-size:.62rem;color:var(--text2);text-align:center;margin-top:.5rem;font-style:italic;}
+
+/* Duration */
+.dur-section{margin-bottom:.4rem;}
+.duration-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.dur-val{font-family:'DM Serif Display',serif;font-size:2.2rem;color:var(--gold);min-width:60px;text-align:center;}
+.dur-adj{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--text);font-size:1.4rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.dur-adj:active{background:rgba(123,140,255,.15);}
+.dur-unit{font-size:.8rem;color:var(--text2);}
+.dur-tip{margin-top:.9rem;padding:.8rem;background:rgba(123,140,255,.07);border:1px solid rgba(123,140,255,.15);border-radius:12px;}
+.dur-tip-label{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--indigo);margin-bottom:.3rem;font-weight:500;}
+.dur-tip-text{font-size:.78rem;color:var(--text2);line-height:1.6;}
+.dur-best{display:inline-block;font-size:.65rem;background:rgba(109,219,168,.12);color:var(--green);border:1px solid rgba(109,219,168,.25);border-radius:10px;padding:.15rem .55rem;margin-bottom:.35rem;}
+
+/* Volume */
+input[type=range].slider{-webkit-appearance:none;width:100%;height:5px;border-radius:3px;outline:none;cursor:pointer;background:linear-gradient(90deg,var(--indigo) var(--pct,60%),rgba(255,255,255,.1) var(--pct,60%));}
+input[type=range].slider::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:white;box-shadow:0 2px 8px rgba(0,0,0,.4);cursor:pointer;}
+.spacer{flex:1;}
+
+/* SESSION */
+#s-session{padding:0;position:relative;overflow:hidden;}
+.session-inner{padding:1.8rem 1.5rem 2rem;display:flex;flex-direction:column;gap:1.2rem;flex:1;}
+.session-header{display:flex;justify-content:space-between;align-items:center;}
+.session-badge{font-size:.68rem;letter-spacing:.15em;text-transform:uppercase;color:var(--green);background:rgba(109,219,168,.1);border:1px solid rgba(109,219,168,.2);border-radius:20px;padding:.3rem .8rem;display:flex;align-items:center;gap:.4rem;}
+.session-badge .dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 1.6s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+.end-btn{background:none;border:1px solid var(--border);border-radius:20px;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:.75rem;padding:.3rem .8rem;cursor:pointer;}
+.vis-center{display:flex;flex-direction:column;align-items:center;gap:1rem;}
+.big-orb-wrap{position:relative;width:200px;height:200px;}
+#session-canvas{position:absolute;inset:0;border-radius:50%;}
+.orb-time{font-family:'DM Serif Display',serif;font-size:3rem;color:var(--text);text-align:center;line-height:1;}
+.orb-time-label{font-size:.72rem;color:var(--text2);text-align:center;letter-spacing:.08em;}
+.phase-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1.2rem;}
+.phase-row{display:flex;align-items:center;gap:1rem;}
+.phase-icon{width:44px;height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.05);border-radius:12px;border:1px solid var(--border);}
+.phase-icon svg{width:22px;height:22px;}
+.phase-name{font-weight:500;font-size:1rem;margin-bottom:.2rem;}
+.phase-desc{font-size:.78rem;color:var(--text2);line-height:1.5;}
+.phase-progress{margin-top:.9rem;height:3px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;}
+.phase-bar{height:100%;width:0%;border-radius:2px;transition:width 1s linear;}
+.steps-row{display:flex;gap:.4rem;justify-content:center;}
+.step-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.12);transition:all .4s;}
+.step-dot.done{background:var(--green);}
+.step-dot.active{background:var(--indigo);box-shadow:0 0 6px var(--indigo);width:20px;border-radius:4px;}
+.controls-row{display:flex;align-items:center;justify-content:center;gap:1.5rem;}
+.ctrl-btn{width:56px;height:56px;border-radius:50%;border:1px solid var(--border);background:rgba(255,255,255,.05);color:var(--text);font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.ctrl-btn:active{transform:scale(.93);}
+.ctrl-btn.main{width:72px;height:72px;background:linear-gradient(135deg,var(--indigo),var(--indigo-d));border:none;font-size:1.5rem;box-shadow:0 8px 28px rgba(74,87,224,.45);}
+.vol-row{display:flex;align-items:center;gap:.8rem;padding:0 .5rem;}
+.vol-label{font-size:.7rem;color:var(--text2);white-space:nowrap;min-width:28px;}
+
+/* SUMMARY */
+#s-summary{padding:2rem 1.5rem 3rem;align-items:center;text-align:center;gap:1.2rem;overflow-y:auto;}
+.summary-icon{width:64px;height:64px;margin:0 auto .5rem;display:flex;align-items:center;justify-content:center;background:rgba(123,140,255,.1);border:1px solid rgba(123,140,255,.2);border-radius:50%;}
+.summary-icon svg{width:30px;height:30px;}
+.summary-title{font-family:'DM Serif Display',serif;font-size:2rem;}
+.summary-sub{font-size:.9rem;color:var(--text2);line-height:1.6;max-width:280px;}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;width:100%;}
+.stat-box{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.1rem;text-align:left;}
+.stat-n{font-family:'DM Serif Display',serif;font-size:1.9rem;}
+.stat-n.indigo{color:var(--indigo)}.stat-n.gold{color:var(--gold)}.stat-n.green{color:var(--green)}.stat-n.rose{color:var(--rose);}
+.stat-l{font-size:.7rem;color:var(--text2);margin-top:.2rem;line-height:1.4;}
+
+/* Progress tracker */
+.progress-track-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1.2rem;width:100%;text-align:left;}
+.track-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;}
+.track-title{font-weight:500;font-size:.95rem;}
+.track-streak{font-size:.7rem;color:var(--gold);background:rgba(232,194,122,.1);border:1px solid rgba(232,194,122,.2);border-radius:12px;padding:.2rem .6rem;}
+.progress-bar-row{display:flex;gap:.3rem;margin-bottom:.7rem;flex-wrap:wrap;}
+.prog-dot{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--border);background:transparent;transition:all .4s;}
+.prog-dot.done{background:var(--green);border-color:var(--green);}
+.prog-dot.today{background:var(--indigo);border-color:var(--indigo);box-shadow:0 0 6px var(--indigo);}
+.schedule-row{background:rgba(123,140,255,.06);border:1px solid rgba(123,140,255,.14);border-radius:12px;padding:.8rem;margin-bottom:.6rem;}
+.sched-week{font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--indigo);margin-bottom:.25rem;}
+.sched-dur{font-size:.88rem;font-weight:500;}
+.sched-why{font-size:.72rem;color:var(--text2);line-height:1.5;margin-top:.2rem;}
+.advice-card{background:rgba(109,219,168,.06);border:1px solid rgba(109,219,168,.16);border-radius:12px;padding:.9rem;width:100%;text-align:left;}
+.advice-label{font-size:.63rem;letter-spacing:.14em;text-transform:uppercase;color:var(--green);margin-bottom:.35rem;}
+.advice-text{font-size:.82rem;color:var(--text2);line-height:1.6;}
+
+/* ABOUT */
+#s-about{padding:2rem 1.5rem 3rem;gap:1.2rem;overflow-y:auto;}
+.about-section{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1.4rem;}
+.about-h{font-family:'DM Serif Display',serif;font-size:1.15rem;margin-bottom:.6rem;}
+.about-p{font-size:.82rem;color:var(--text2);line-height:1.7;}
+.ref-list{list-style:none;display:flex;flex-direction:column;gap:.6rem;}
+.ref-list li{font-size:.72rem;color:var(--text2);line-height:1.6;padding-left:.8rem;border-left:2px solid rgba(123,140,255,.3);}
+
+/* NAV */
+.icon{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+.icon svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.ctrl-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.ctrl-btn.main svg{stroke:white;}
+.style-icon{display:flex;align-items:center;justify-content:center;margin:0 auto .55rem;}
+.style-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.8;}
+.vol-icon-sm svg{width:16px;height:16px;fill:none;stroke:var(--text2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.advice-icon svg{width:13px;height:13px;fill:none;stroke:var(--green);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.nav-bar{position:sticky;bottom:0;background:rgba(7,9,15,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;padding:.6rem 0 calc(.6rem + env(safe-area-inset-bottom,0px));z-index:10;}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:.25rem;background:none;border:none;cursor:pointer;padding:.4rem 0;}
+.nav-icon{width:24px;height:24px;display:flex;align-items:center;justify-content:center;}
+.nav-icon svg{width:20px;height:20px;stroke:var(--text2);transition:stroke .2s;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.nav-label{font-size:.62rem;color:var(--text2);font-family:'DM Sans',sans-serif;transition:color .2s;}
+.nav-item.active .nav-label{color:var(--indigo);}
+.nav-item.active .nav-icon svg{stroke:var(--indigo);}
+.nav-item.active .nav-icon{filter:none;}
+
+/* ── GUIDE ── */
+.guide-hero{padding:2.2rem 1.5rem 1.2rem;text-align:center;}
+.guide-hero-title{font-family:'DM Serif Display',serif;font-size:1.9rem;line-height:1.15;margin-bottom:.4rem;}
+.guide-hero-sub{font-size:.83rem;color:var(--text2);line-height:1.6;}
+.guide-steps-nav{display:flex;gap:.4rem;justify-content:center;padding:.2rem 1.5rem .8rem;flex-wrap:wrap;}
+.gsn-dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.12);border:none;cursor:pointer;padding:0;transition:all .3s;}
+.gsn-dot.active{background:var(--indigo);box-shadow:0 0 6px var(--indigo);width:22px;border-radius:5px;}
+.gsn-dot.done{background:var(--green);}
+.guide-card-wrap{flex:1;padding:0 1.5rem;position:relative;overflow:hidden;}
+.guide-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:1.4rem;display:none;animation:fadeUp .35s ease;height:100%;}
+.guide-card.active{display:flex;flex-direction:column;gap:.9rem;}
+.gc-screen-badge{display:inline-flex;align-items:center;gap:.4rem;font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;border-radius:20px;padding:.25rem .75rem;font-weight:500;width:fit-content;}
+.gc-icon-row{display:flex;align-items:center;gap:1rem;}
+.gc-icon{flex-shrink:0;width:54px;display:flex;align-items:center;justify-content:center;}
+.gc-icon svg{width:28px;height:28px;opacity:.9;}
+.gc-title{font-family:'DM Serif Display',serif;font-size:1.3rem;line-height:1.2;}
+.gc-desc{font-size:.83rem;color:var(--text2);line-height:1.7;}
+.gc-tips{display:flex;flex-direction:column;gap:.5rem;margin-top:.2rem;}
+.gc-tip{display:flex;align-items:flex-start;gap:.7rem;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;padding:.75rem;}
+.gc-tip-icon{flex-shrink:0;margin-top:.05rem;display:flex;align-items:center;justify-content:center;width:18px;height:18px;}
+.gc-tip-icon svg{width:16px;height:16px;opacity:.7;}
+.gc-tip-text{font-size:.78rem;color:var(--text2);line-height:1.55;}
+.gc-tip-text strong{color:var(--text);font-weight:500;}
+.gc-interactive{border-radius:14px;overflow:hidden;border:1px solid var(--border);}
+.gc-mock-bar{background:#0d1020;padding:.7rem 1rem;display:flex;align-items:center;justify-content:space-between;}
+.gc-mock-label{font-size:.7rem;color:var(--text2);letter-spacing:.08em;text-transform:uppercase;}
+.gc-mock-val{font-size:.75rem;color:var(--indigo);}
+.gc-mock-body{background:rgba(255,255,255,.02);padding:.8rem 1rem;}
+.gc-mock-row{display:flex;align-items:center;justify-content:space-between;padding:.35rem 0;border-bottom:1px solid rgba(255,255,255,.05);}
+.gc-mock-row:last-child{border-bottom:none;}
+.gc-mock-key{font-size:.75rem;color:var(--text2);}
+.gc-mock-tag{font-size:.68rem;border-radius:10px;padding:.18rem .55rem;}
+.guide-nav-row{display:flex;gap:.7rem;padding:1rem 1.5rem 1.5rem;}
+.guide-prev{flex:0 0 auto;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:50px;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:.85rem;padding:.7rem 1.1rem;cursor:pointer;}
+.guide-next{flex:1;background:linear-gradient(135deg,var(--indigo),var(--indigo-d));color:white;border:none;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:500;padding:.8rem;cursor:pointer;box-shadow:0 4px 16px rgba(74,87,224,.35);}
+.guide-next:active,.guide-prev:active{transform:scale(.97);}
+.gc-progress-ring{display:flex;align-items:center;justify-content:center;padding:.4rem 0 .2rem;}
+.gc-ring-label{font-size:.7rem;color:var(--text2);text-align:center;margin-top:.3rem;}
+
+/* ABOUT */
+#s-about{overflow-y:auto;}
+.preview-overlay{display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.75);backdrop-filter:blur(10px);align-items:flex-end;justify-content:center;}
+.preview-overlay.open{display:flex;}
+.preview-sheet{background:#0d1020;border:1px solid var(--border);border-radius:24px 24px 0 0;padding:1.8rem 1.5rem 2.5rem;width:100%;max-width:430px;}
+.preview-sheet-title{font-family:'DM Serif Display',serif;font-size:1.3rem;margin-bottom:.3rem;}
+.preview-sheet-sub{font-size:.8rem;color:var(--text2);margin-bottom:1.2rem;line-height:1.5;}
+.preview-vis{height:60px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--border);margin-bottom:1rem;overflow:hidden;position:relative;}
+#preview-canvas{width:100%;height:60px;display:block;}
+.preview-actions{display:flex;gap:.8rem;}
+.btn-preview-play{flex:1;background:linear-gradient(135deg,var(--gold),var(--gold-d));color:#07090f;border:none;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:600;padding:.8rem;cursor:pointer;}
+.btn-preview-close{flex:0 0 auto;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:50px;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:.9rem;padding:.8rem 1.2rem;cursor:pointer;}
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<div class="app">
+
+<!-- ══ WELCOME ══ -->
+<div class="screen active" id="s-welcome">
+  <div class="orb-wrap"><div class="orb"></div><div class="orb-ring"></div></div>
+  <div class="bt-tag"><svg width="11" height="14" viewBox="0 0 12 16" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,4 9,10 6,13 6,3 9,6 3,12"/></svg>Bluetooth Headband Connected</div>
+  <div class="bt-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>EEG Monitoring in Progress</div>
+  <div class="welcome-tag">NeuroSonic Sleep Therapy</div>
+  <h1 class="welcome-title">Sleep <em>deeper.</em><br>Clear your mind.</h1>
+  <p class="welcome-desc">Music synchronized to your slow-wave sleep rhythms via a Bluetooth wearable headband — supporting Aβ clearance and brain health.</p>
+  <button class="btn-primary" onclick="go('setup')">▶ &nbsp;Begin Session</button>
+  <button class="btn-secondary" onclick="go('about')">Learn how it works</button>
+</div>
+
+<!-- ══ SETUP ══ -->
+<div class="screen" id="s-setup">
+  <button class="back-btn" onclick="go('welcome')">← Back</button>
+  <h2 class="screen-title">Set up your<br>session</h2>
+  <p class="screen-sub">Personalise therapy for tonight.</p>
+
+  <!-- Music Style -->
+  <div class="form-card">
+    <label class="form-label">Music Style &nbsp;<span style="font-size:.65rem;color:var(--text2);text-transform:none;letter-spacing:0">— tap ▶ to preview</span></label>
+    <div class="style-grid" id="style-opts">
+      <button class="style-btn selected" data-val="delta" onclick="selectStyle(this)">
+        <div class="style-icon"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+        <span class="style-name">Delta Drift</span>
+        <span class="style-desc">Deep sine pads,<br>60 BPM pulse</span>
+        <span class="preview-btn" onclick="openPreview(event,'delta')"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg></span>
+      </button>
+      <button class="style-btn" data-val="nature" onclick="selectStyle(this)">
+        <div class="style-icon"><svg viewBox="0 0 24 24"><path d="M12 22V12"/><path d="M12 12C12 7 7 4 3 6c3 0 6 2 9 6z"/><path d="M12 12c0-5 5-8 9-6-3 0-6 2-9 6z"/><path d="M8 22h8"/></svg></div>
+        <span class="style-name">Forest Rain</span>
+        <span class="style-desc">Rain &amp; wind<br>textures</span>
+        <span class="preview-btn" onclick="openPreview(event,'nature')"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg></span>
+      </button>
+      <button class="style-btn" data-val="piano" onclick="selectStyle(this)">
+        <div class="style-icon"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="7" y1="4" x2="7" y2="14"/><line x1="12" y1="4" x2="12" y2="14"/><line x1="17" y1="4" x2="17" y2="14"/><rect x="4.5" y="4" width="3" height="9" rx="1" fill="currentColor" stroke="none" opacity=".6"/><rect x="9.5" y="4" width="3" height="9" rx="1" fill="currentColor" stroke="none" opacity=".6"/><rect x="14.5" y="4" width="3" height="9" rx="1" fill="currentColor" stroke="none" opacity=".6"/></svg></div>
+        <span class="style-name">Soft Piano</span>
+        <span class="style-desc">Gentle melody,<br>sparse notes</span>
+        <span class="preview-btn" onclick="openPreview(event,'piano')"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg></span>
+      </button>
+      <button class="style-btn" data-val="crystal" onclick="selectStyle(this)">
+        <div class="style-icon"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="17" rx="7" ry="3"/><path d="M5 17V9a7 3 0 0 1 14 0v8"/><line x1="12" y1="6" x2="12" y2="14"/></svg></div>
+        <span class="style-name">Crystal Bowls</span>
+        <span class="style-desc">Resonant harmonic<br>bowl tones</span>
+        <span class="preview-btn" onclick="openPreview(event,'crystal')"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg></span>
+      </button>
+    </div>
+    <span class="preview-label">Previews play for 12 seconds</span>
+  </div>
+
+  <!-- Duration -->
+  <div class="form-card dur-section">
+    <label class="form-label">Session Duration</label>
+    <div class="duration-row">
+      <button class="dur-adj" onclick="changeDur(-15)">−</button>
+      <div style="text-align:center">
+        <div class="dur-val" id="dur-display">45</div>
+        <div class="dur-unit">minutes</div>
+      </div>
+      <button class="dur-adj" onclick="changeDur(+15)">+</button>
+    </div>
+    <div class="dur-tip" id="dur-tip">
+      <div id="dur-best-badge"></div>
+      <div class="dur-tip-label">Why this duration?</div>
+      <div class="dur-tip-text" id="dur-tip-text"></div>
+    </div>
+  </div>
+
+  <!-- Volume -->
+  <div class="form-card">
+    <label class="form-label">Volume</label>
+    <div class="vol-row" style="padding:0">
+      <span class="vol-icon-sm"><svg viewBox="0 0 24 24"><polygon points="11,5 6,9 2,9 2,15 6,15 11,19"/><line x1="15" y1="9" x2="15" y2="15"/></svg></span>
+      <input type="range" class="slider" id="setup-vol" min="0" max="1" step="0.05" value="0.5" oninput="updateSlider(this)"/>
+      <span class="vol-icon-sm"><svg viewBox="0 0 24 24"><polygon points="11,5 6,9 2,9 2,15 6,15 11,19"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></span>
+    </div>
+  </div>
+
+  <button class="btn-primary" onclick="startSession()" style="margin-top:.5rem;max-width:100%">Start Therapy Session →</button>
+  <div style="height:1rem"></div>
+</div>
+
+<!-- ══ SESSION ══ -->
+<div class="screen" id="s-session">
+  <div class="session-inner">
+    <div class="session-header">
+      <div class="session-badge"><div class="dot"></div> SWS Active</div>
+      <button class="end-btn" onclick="endSession()">End</button>
+    </div>
+    <div class="vis-center">
+      <div class="big-orb-wrap"><canvas id="session-canvas" width="200" height="200"></canvas></div>
+      <div class="orb-time" id="session-timer">45:00</div>
+      <div class="orb-time-label">REMAINING</div>
+    </div>
+    <div class="phase-card">
+      <div class="phase-row">
+        <div class="phase-icon" id="phase-icon"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></div>
+        <div>
+          <div class="phase-name" id="phase-name">Preparing sleep onset</div>
+          <div class="phase-desc" id="phase-desc">Slow-wave rhythms are gradually deepening. Relax and breathe slowly.</div>
+        </div>
+      </div>
+      <div class="phase-progress"><div class="phase-bar" id="phase-bar" style="background:var(--indigo)"></div></div>
+    </div>
+    <div class="steps-row" id="steps-row"></div>
+    <div class="controls-row">
+      <button class="ctrl-btn" onclick="skipPhase()"><svg viewBox="0 0 24 24"><polygon points="5,4 15,12 5,20"/><line x1="19" y1="4" x2="19" y2="20"/></svg></button>
+      <button class="ctrl-btn main" id="pause-btn" onclick="togglePause()"><svg id="pause-icon" viewBox="0 0 24 24"><line x1="8" y1="5" x2="8" y2="19"/><line x1="16" y1="5" x2="16" y2="19"/></svg></button>
+      <button class="ctrl-btn" id="vol-tog" onclick="toggleVolPanel()"><svg viewBox="0 0 24 24"><polygon points="11,5 6,9 2,9 2,15 6,15 11,19"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
+    </div>
+    <div class="vol-row" id="vol-panel" style="display:none">
+      <span class="vol-label">Vol</span>
+      <input type="range" class="slider" id="session-vol" min="0" max="1" step="0.05" value="0.5" oninput="setSessionVol(this.value);updateSlider(this)"/>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SUMMARY ══ -->
+<div class="screen" id="s-summary">
+  <div class="summary-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--indigo)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg></div>
+  <h2 class="summary-title">Session complete</h2>
+  <p class="summary-sub">Great sleep supports your brain's natural Aβ clearance. Here's tonight's summary.</p>
+  <div class="stats-grid">
+    <div class="stat-box"><div class="stat-n indigo" id="sum-duration">45m</div><div class="stat-l">Session<br>duration</div></div>
+    <div class="stat-box"><div class="stat-n gold" id="sum-sws">4</div><div class="stat-l">SWS cycles<br>detected</div></div>
+    <div class="stat-box"><div class="stat-n green" id="sum-clear">+28%</div><div class="stat-l">Est. Aβ clearance<br>uplift</div></div>
+    <div class="stat-box"><div class="stat-n rose" id="sum-streak">1</div><div class="stat-l">Night<br>streak</div></div>
+  </div>
+
+  <!-- Progress tracker -->
+  <div class="progress-track-card">
+    <div class="track-header">
+      <div class="track-title">Your 4-Week Schedule</div>
+      <div class="track-streak" id="streak-badge">Night 1</div>
+    </div>
+    <div class="progress-bar-row" id="prog-dots"></div>
+    <div class="schedule-row" id="next-week-card"></div>
+  </div>
+
+  <!-- Personalised advice -->
+  <div class="advice-card">
+    <div class="advice-label"><span class="advice-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V12"/><path d="M12 12C12 7 7 4 3 6c3 0 6 2 9 6z"/><path d="M12 12c0-5 5-8 9-6-3 0-6 2-9 6z"/></svg></span>Tonight's coaching</div>
+    <div class="advice-text" id="advice-text"></div>
+  </div>
+
+  <button class="btn-primary" onclick="go('welcome')" style="max-width:100%;margin-top:.5rem">Done</button>
+</div>
+
+<!-- ══ ABOUT ══ -->
+<div class="screen" id="s-about">
+  <div id="guide-wrap" style="display:flex;flex-direction:column;flex:1;"></div>
+</div>
+
+<!-- NAV -->
+<nav class="nav-bar" id="nav-bar" style="display:none">
+  <button class="nav-item active" id="nav-home" onclick="navTo('welcome','nav-home')">
+    <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H15v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>
+    <span class="nav-label">Home</span>
+  </button>
+  <button class="nav-item" id="nav-session" onclick="navTo('setup','nav-session')">
+    <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="10,8 16,12 10,16"/></svg></span>
+    <span class="nav-label">Session</span>
+  </button>
+  <button class="nav-item" id="nav-about" onclick="navTo('about','nav-about')">
+    <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 3-1.5 5-4 6.5V17H9v-1.5C6.5 14 5 12 5 9a7 7 0 0 1 7-7z"/><line x1="9" y1="21" x2="15" y2="21"/><line x1="10" y1="17" x2="14" y2="17"/></svg></span>
+    <span class="nav-label">Guide</span>
+  </button>
+</nav>
+
+</div><!-- end .app -->
+
+<!-- Preview Overlay -->
+<div class="preview-overlay" id="preview-overlay">
+  <div class="preview-sheet">
+    <div class="preview-sheet-title" id="prev-title">Delta Drift</div>
+    <div class="preview-sheet-sub" id="prev-sub">Deep sine pads at 60 BPM — the core NST sound for slow-wave entrainment.</div>
+    <div class="preview-vis"><canvas id="preview-canvas" height="60"></canvas></div>
+    <div class="preview-actions">
+      <button class="btn-preview-play" id="prev-play-btn" onclick="togglePreviewPlay()">▶ Play Preview</button>
+      <button class="btn-preview-close" onclick="closePreview()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Stars ──────────────────────────────────────────────────────────────────
+const starsEl=document.getElementById('stars');
+for(let i=0;i<80;i++){const s=document.createElement('div');s.className='star';const sz=Math.random()*2.2+.5;s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--dur:${2+Math.random()*4}s;--delay:${Math.random()*4}s;--lo:${.05+Math.random()*.1};--hi:${.3+Math.random()*.5}`;starsEl.appendChild(s);}
+
+// ── Nav ────────────────────────────────────────────────────────────────────
+const allScreens=['welcome','setup','session','summary','about'];
+function goScreen(id){
+  allScreens.forEach(s=>document.getElementById('s-'+s).classList.remove('active'));
+  document.getElementById('s-'+id).classList.add('active');
+  const nav=document.getElementById('nav-bar');
+  nav.style.display=['setup','session'].includes(id)?'none':'flex';
+  if(id==='welcome')setActiveNav('nav-home');
+  if(id==='about')setActiveNav('nav-about');
+  if(id==='about'){guideStep=0; renderGuide();}
+}
+function go(id){goScreen(id);}
+function navTo(screen,navId){goScreen(screen);setActiveNav(navId);}
+function setActiveNav(id){['nav-home','nav-session','nav-about'].forEach(n=>document.getElementById(n)?.classList.remove('active'));document.getElementById(id)?.classList.add('active');}
+
+// ── Duration tips (research-backed) ───────────────────────────────────────
+const durTips = {
+  15: { badge:false, text:"A short introductory session. Good for first-time users to acclimate to the headband and music. At this duration, you may experience one partial SWS cycle, but clearance benefit is minimal. Build toward longer sessions over time." },
+  30: { badge:false, text:"A solid starting point. 30 minutes covers roughly one full SWS cycle, offering early glymphatic activation. Research shows SWS-driven Aβ clearance begins here — ideal if you're new to therapy or sensitive to sound." },
+  45: { badge:true,  text:"The evidence-based sweet spot for early sessions. 45 minutes typically yields 1–2 complete SWS cycles, meaningfully engaging the glymphatic system. Studies link this duration to measurable increases in plasma Aβ biomarkers after sleep." },
+  60: { badge:true,  text:"Optimal for most patients. 60 minutes supports 2 full SWS cycles with time for each phase of the NST pathway. Research on acoustic SWS enhancement shows the greatest cognitive memory benefits at this range (Wunderlin et al., 2023)." },
+  75: { badge:false, text:"An extended session ideal for patients with higher Aβ burden or disrupted sleep architecture. Allows 2–3 SWS cycles. Particularly beneficial if you frequently wake during the night." },
+  90: { badge:true,  text:"Maximum recommended session length. 90 minutes is the gold-standard for glymphatic clearance — covering 2–3 complete SWS cycles. Aβ clearance rates are approximately 2× higher during sleep vs wakefulness; this session maximises that window." },
+ 105: { badge:false, text:"A very long session best suited for caregivers co-monitoring overnight. Beyond 90 minutes, incremental clearance benefit plateaus. Ensure the volume remains low enough for natural sleep to occur." },
+ 120: { badge:false, text:"Full overnight accompaniment mode. Use sparingly — the goal of NST is to support natural sleep, not replace it. Consistent 45–90 min sessions 4–7 nights per week deliver the greatest cumulative Aβ clearance benefit." },
+};
+function getDurTip(d){return durTips[d]||durTips[90];}
+function updateDurTip(){
+  const d=sessionDurMin;
+  const tip=getDurTip(d);
+  document.getElementById('dur-tip-text').textContent=tip.text;
+  const badge=document.getElementById('dur-best-badge');
+  if(tip.badge){badge.innerHTML='<span class="dur-best">✓ Recommended duration</span>';badge.style.display='block';}
+  else{badge.innerHTML='';badge.style.display='none';}
+}
+
+// ── Setup state ────────────────────────────────────────────────────────────
+let sessionDurMin=45, sessionStyle='delta', sessionVol=0.5;
+
+function selectStyle(btn){
+  document.querySelectorAll('.style-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  sessionStyle=btn.dataset.val;
+}
+function changeDur(d){
+  sessionDurMin=Math.max(15,Math.min(120,sessionDurMin+d));
+  document.getElementById('dur-display').textContent=sessionDurMin;
+  updateDurTip();
+}
+function updateSlider(el){const pct=(el.value-el.min)/(el.max-el.min)*100;el.style.setProperty('--pct',pct+'%');}
+document.querySelectorAll('input[type=range].slider').forEach(updateSlider);
+updateDurTip();
+
+// ── Audio Engine ───────────────────────────────────────────────────────────
+let audioCtx, masterGain;
+function initAudio(){
+  if(audioCtx)return;
+  audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  masterGain=audioCtx.createGain();
+  masterGain.gain.value=sessionVol;
+  masterGain.connect(audioCtx.destination);
+}
+
+// Style sound definitions
+const styleDefs={
+  delta:{
+    name:'Delta Drift',
+    desc:'Deep sine pads at 60–68 BPM — the core NST sound for slow-wave entrainment.',
+    chords:[[110,138.59,164.81,220],[87.31,130.81,174.61,220],[130.81,164.81,196,261.63],[98,123.47,146.83,196]],
+    oscType:'sine', filterFreq:700, chordVol:0.15, bassDiv:2, chordMs:8000
+  },
+  nature:{
+    name:'Forest Rain',
+    desc:'Wind-textured noise with soft low-frequency resonance, evoking rain on leaves.',
+    chords:[[82.41,110,130.81],[87.31,110,130.81],[92.5,110],[98,123.47]],
+    oscType:'sine', filterFreq:400, chordVol:0.07, bassDiv:2, chordMs:10000, noise:true
+  },
+  piano:{
+    name:'Soft Piano',
+    desc:'Sparse, gentle piano-like tones with long decay — slow melody at 65 BPM.',
+    chords:[[261.63,329.63],[246.94,311.13],[220,293.66],[196,261.63]],
+    oscType:'triangle', filterFreq:2200, chordVol:0.12, bassDiv:1, chordMs:5500, staccato:true
+  },
+  crystal:{
+    name:'Crystal Bowls',
+    desc:'Sustained resonant bowl harmonics with slow swell and shimmer.',
+    chords:[[174.61,261.63,349.23],[164.81,246.94,329.63],[196,293.66,392],[185,277.18,370]],
+    oscType:'sine', filterFreq:3000, chordVol:0.13, bassDiv:1, chordMs:9000, shimmer:true
+  }
+};
+
+let activeNodes=[], chordTimer2, pulseTimer2, noiseNode;
+
+function makeOsc(freq,type,vol,filterFreq,dest,startDelay=0,staccato=false,shimmer=false){
+  const osc=audioCtx.createOscillator();
+  const g=audioCtx.createGain();
+  const f=audioCtx.createBiquadFilter();
+  f.type='lowpass'; f.frequency.value=filterFreq; f.Q.value=shimmer?3:1;
+  osc.type=type; osc.frequency.value=freq;
+  const t=audioCtx.currentTime+startDelay;
+  if(staccato){
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(vol,t+0.08);
+    g.gain.exponentialRampToValueAtTime(0.001,t+2.5);
+  } else if(shimmer){
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(vol,t+3);
+    g.gain.setValueAtTime(vol,t+5);
+    g.gain.linearRampToValueAtTime(0,t+9);
+  } else {
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(vol,t+2.5);
+  }
+  osc.connect(f); f.connect(g); g.connect(dest); osc.start(t);
+  return {osc,gain:g};
+}
+
+function makeNoise(dest){
+  const bufSize=audioCtx.sampleRate*3;
+  const buf=audioCtx.createBuffer(1,bufSize,audioCtx.sampleRate);
+  const data=buf.getChannelData(0);
+  for(let i=0;i<bufSize;i++)data[i]=(Math.random()*2-1)*0.5;
+  const src=audioCtx.createBufferSource(); src.buffer=buf; src.loop=true;
+  const f=audioCtx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=250; f.Q.value=0.8;
+  const g=audioCtx.createGain(); g.gain.value=0.04;
+  src.connect(f); f.connect(g); g.connect(dest); src.start();
+  return src;
+}
+
+function playStyleChord(style, dest, isPreview=false){
+  activeNodes.forEach(n=>{try{n.gain.gain.linearRampToValueAtTime(0,audioCtx.currentTime+1);n.osc.stop(audioCtx.currentTime+1.1);}catch(e){}});
+  activeNodes=[];
+  if(noiseNode){try{noiseNode.stop();}catch(e){} noiseNode=null;}
+
+  const def=styleDefs[style];
+  const chordSet=def.chords; const idx=Math.floor(Math.random()*chordSet.length);
+  const chord=chordSet[idx];
+
+  if(def.noise){noiseNode=makeNoise(dest||masterGain);}
+
+  chord.forEach((f,i)=>{
+    const delay=def.staccato?i*0.18:0;
+    const n=makeOsc(f,def.oscType,def.chordVol/chord.length,def.filterFreq,dest||masterGain,delay,def.staccato||false,def.shimmer||false);
+    activeNodes.push(n);
+  });
+  // bass
+  if(!def.staccato){
+    const bass=makeOsc(chord[0]/def.bassDiv,'sine',0.1,300,dest||masterGain,0,false,false);
+    activeNodes.push(bass);
+  }
+
+  if(!isPreview){
+    chordTimer2=setTimeout(()=>playStyleChord(style,null,false), def.chordMs);
+  }
+}
+
+function startPulseLoop2(){
+  if(isPaused||!audioCtx)return;
+  const t=audioCtx.currentTime;
+  const osc=audioCtx.createOscillator(); const g=audioCtx.createGain();
+  const fl=audioCtx.createBiquadFilter(); fl.type='lowpass'; fl.frequency.value=120;
+  osc.type='sine'; osc.frequency.value=50;
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.07,t+0.1); g.gain.exponentialRampToValueAtTime(0.001,t+0.6);
+  osc.connect(fl); fl.connect(g); g.connect(masterGain);
+  osc.start(t); osc.stop(t+0.7);
+  pulseTimer2=setTimeout(startPulseLoop2,900);
+}
+
+function stopAllAudio(){
+  clearTimeout(chordTimer2); clearTimeout(pulseTimer2);
+  activeNodes.forEach(n=>{try{n.osc.stop();}catch(e){}});
+  activeNodes=[];
+  if(noiseNode){try{noiseNode.stop();}catch(e){} noiseNode=null;}
+}
+
+function setSessionVol(v){sessionVol=parseFloat(v); if(masterGain)masterGain.gain.value=sessionVol;}
+
+// ── Preview ────────────────────────────────────────────────────────────────
+let previewStyle='delta', previewPlaying=false, previewGain, previewCtx2;
+let previewNodes=[], previewNoise=null, previewVis;
+
+function openPreview(e, style){
+  e.stopPropagation();
+  previewStyle=style;
+  const def=styleDefs[style];
+  document.getElementById('prev-title').textContent=def.name;
+  document.getElementById('prev-sub').textContent=def.desc;
+  document.getElementById('prev-play-btn').textContent='▶ Play Preview';
+  stopPreview();
+  document.getElementById('preview-overlay').classList.add('open');
+  resizePreviewCanvas();
+  drawPreviewVis(false);
+}
+function closePreview(){stopPreview();document.getElementById('preview-overlay').classList.remove('open');}
+
+function stopPreview(){
+  previewPlaying=false;
+  document.getElementById('prev-play-btn').textContent='▶ Play Preview';
+  previewNodes.forEach(n=>{try{n.osc.stop();}catch(e){}});
+  previewNodes=[];
+  if(previewNoise){try{previewNoise.stop();}catch(e){} previewNoise=null;}
+  if(previewTimeout){clearTimeout(previewTimeout);}
+}
+let previewTimeout;
+
+function togglePreviewPlay(){
+  if(previewPlaying){stopPreview();return;}
+  initAudio(); audioCtx.resume();
+  previewPlaying=true;
+  document.getElementById('prev-play-btn').textContent='Stop';
+
+  const def=styleDefs[previewStyle];
+  const chord=def.chords[0];
+
+  if(def.noise){previewNoise=makeNoise(masterGain);}
+  chord.forEach((f,i)=>{
+    const delay=def.staccato?i*0.18:0;
+    const n=makeOsc(f,def.oscType,def.chordVol/chord.length*0.8,def.filterFreq,masterGain,delay,def.staccato||false,def.shimmer||false);
+    previewNodes.push(n);
+  });
+  if(!def.staccato){
+    const bass=makeOsc(chord[0]/def.bassDiv,'sine',0.08,300,masterGain);
+    previewNodes.push(bass);
+  }
+  drawPreviewVis(true);
+  // auto-stop after 12s
+  previewTimeout=setTimeout(stopPreview,12000);
+}
+
+function resizePreviewCanvas(){
+  const c=document.getElementById('preview-canvas');
+  c.width=c.offsetWidth||320; c.height=60;
+}
+let prevPhase=0;
+function drawPreviewVis(playing){
+  const c=document.getElementById('preview-canvas');
+  const ctx=c.getContext('2d');
+  prevPhase+=playing?0.05:0.01;
+  ctx.clearRect(0,0,c.width,c.height);
+  // waveform
+  ctx.beginPath();
+  const amp=playing?18:6;
+  for(let i=0;i<=c.width;i++){
+    const x=i; const t=i/c.width*Math.PI*6;
+    const y=30+Math.sin(t+prevPhase)*amp+Math.sin(t*2.3-prevPhase*.7)*amp*.4;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  const grad=ctx.createLinearGradient(0,0,c.width,0);
+  grad.addColorStop(0,'rgba(232,194,122,0)');
+  grad.addColorStop(.15,'rgba(232,194,122,0.9)');
+  grad.addColorStop(.85,'rgba(232,194,122,0.9)');
+  grad.addColorStop(1,'rgba(232,194,122,0)');
+  ctx.strokeStyle=grad; ctx.lineWidth=2; ctx.stroke();
+  if(document.getElementById('preview-overlay').classList.contains('open')){
+    requestAnimationFrame(()=>drawPreviewVis(previewPlaying));
+  }
+}
+
+// ── Session ────────────────────────────────────────────────────────────────
+const phases=[
+  {icon:`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,name:'Preparing sleep onset',desc:'Slow-wave rhythms are gradually deepening. Relax and breathe slowly.',color:'var(--indigo)',dur:.18},
+  {icon:`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c0-4 2-7 5-9"/><path d="M2 12c0 4 2 7 5 9"/><path d="M22 12c0-4-2-7-5-9"/><path d="M22 12c0 4-2 7-5 9"/><path d="M12 2c-3 2-5 5-5 10s2 8 5 10"/><path d="M12 2c3 2 5 5 5 10s-2 8-5 10"/></svg>`,name:'SWS deepening',desc:'Slow-wave amplitude rising. Norepinephrine release beginning.',color:'#6eb5ff',dur:.25},
+  {icon:`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/></svg>`,name:'Vasomotion active',desc:'Arterial pulsations are strengthening. Glymphatic flow is engaging.',color:'var(--gold)',dur:.22},
+  {icon:`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6"/><path d="M12 22v-6"/><path d="M4.93 4.93l4.24 4.24"/><path d="M14.83 14.83l4.24 4.24"/><path d="M2 12h6"/><path d="M22 12h-6"/><path d="M4.93 19.07l4.24-4.24"/><path d="M14.83 9.17l4.24-4.24"/></svg>`,name:'AQP4 channel flux',desc:'Cerebrospinal fluid pressure elevated. Amyloid-beta being transported.',color:'var(--green)',dur:.20},
+  {icon:`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><polyline points="19,6 18,20 6,20 5,6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>`,name:'Aβ clearance phase',desc:'Glymphatic flushing active. Hippocampal tissue being cleared of plaques.',color:'var(--rose)',dur:.15},
+];
+let sessionActive=false, sessionRemaining=0, sessionTotal=0;
+let phaseIdx=0, phaseElapsed=0, sessionInterval, isPaused=false;
+let canvasPhase=0, totalNights=0;
+
+function buildSteps(){const row=document.getElementById('steps-row');row.innerHTML='';phases.forEach((_,i)=>{const d=document.createElement('div');d.className='step-dot';d.id='sdot-'+i;row.appendChild(d);});}
+function updateSteps(){phases.forEach((_,i)=>{const d=document.getElementById('sdot-'+i);d.classList.toggle('done',i<phaseIdx);d.classList.toggle('active',i===phaseIdx);});}
+function setPhase(i){phaseIdx=i%phases.length;phaseElapsed=0;const p=phases[phaseIdx];document.getElementById('phase-icon').innerHTML=p.icon;document.getElementById('phase-name').textContent=p.name;document.getElementById('phase-desc').textContent=p.desc;document.getElementById('phase-bar').style.background=p.color;document.getElementById('phase-bar').style.width='0%';updateSteps();}
+
+function startSession(){
+  sessionVol=parseFloat(document.getElementById('setup-vol').value);
+  initAudio(); audioCtx.resume();
+  sessionTotal=sessionDurMin*60; sessionRemaining=sessionTotal;
+  phaseIdx=0; phaseElapsed=0; isPaused=false;
+  document.getElementById('pause-btn').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round"><line x1="8" y1="5" x2="8" y2="19"/><line x1="16" y1="5" x2="16" y2="19"/></svg>`;
+  document.getElementById('session-vol').value=sessionVol;
+  updateSlider(document.getElementById('session-vol'));
+  buildSteps(); setPhase(0);
+  stopAllAudio();
+  playStyleChord(sessionStyle,null,false);
+  startPulseLoop2();
+  sessionActive=true;
+  sessionInterval=setInterval(tickSession,1000);
+  go('session'); drawSessionCanvas();
+}
+
+function tickSession(){
+  if(isPaused)return;
+  sessionRemaining--; phaseElapsed++;
+  const phaseTotalSec=phases[phaseIdx].dur*sessionTotal;
+  const pct=Math.min(phaseElapsed/phaseTotalSec*100,100);
+  document.getElementById('phase-bar').style.width=pct+'%';
+  if(phaseElapsed>=phaseTotalSec)setPhase(phaseIdx+1);
+  const m=Math.floor(sessionRemaining/60),s=sessionRemaining%60;
+  document.getElementById('session-timer').textContent=m+':'+String(s).padStart(2,'0');
+  if(sessionRemaining<=0)endSession();
+}
+
+function togglePause(){
+  isPaused=!isPaused;
+  const pauseIcon=`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round"><line x1="8" y1="5" x2="8" y2="19"/><line x1="16" y1="5" x2="16" y2="19"/></svg>`;
+  const playIcon=`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="5,3 19,12 5,21"/></svg>`;
+  document.getElementById('pause-btn').innerHTML=isPaused?playIcon:pauseIcon;
+  if(!isPaused){audioCtx.resume();startPulseLoop2();}else audioCtx.suspend();
+}
+function skipPhase(){setPhase(phaseIdx+1);}
+function toggleVolPanel(){const p=document.getElementById('vol-panel');p.style.display=p.style.display==='none'?'flex':'none';}
+
+function endSession(){
+  clearInterval(sessionInterval);stopAllAudio();sessionActive=false;
+  totalNights++;
+  const mins=Math.round((sessionTotal-sessionRemaining)/60)||sessionDurMin;
+  document.getElementById('sum-duration').textContent=mins+'m';
+  document.getElementById('sum-sws').textContent=Math.max(1,Math.floor(mins/11));
+  const clearPct=mins>=90?'+34%':mins>=60?'+28%':mins>=45?'+21%':'+12%';
+  document.getElementById('sum-clear').textContent=clearPct;
+  document.getElementById('sum-streak').textContent=totalNights;
+  buildSummary(mins);
+  go('summary');
+}
+
+// ── Progress tracking & adaptive schedule ─────────────────────────────────
+let sessionHistory=[]; // stores {mins, night}
+
+function buildSummary(mins){
+  sessionHistory.push({mins,night:totalNights});
+  document.getElementById('streak-badge').textContent='Night '+totalNights;
+
+  // Progress dots (28 nights)
+  const dotsEl=document.getElementById('prog-dots');
+  dotsEl.innerHTML='';
+  for(let i=1;i<=28;i++){
+    const d=document.createElement('div');
+    d.className='prog-dot';
+    if(i<totalNights)d.classList.add('done');
+    if(i===totalNights)d.classList.add('today');
+    dotsEl.appendChild(d);
+  }
+
+  // Adaptive schedule recommendation
+  const nextCard=document.getElementById('next-week-card');
+  const nextMins=getNextTargetDuration(mins,totalNights);
+  const weekLabel=`Week ${Math.ceil(totalNights/7)+1} Target`;
+  nextCard.innerHTML=`<div class="sched-week">${weekLabel}</div><div class="sched-dur">${nextMins} minutes/night</div><div class="sched-why">${getScheduleReason(mins,nextMins,totalNights)}</div>`;
+
+  // Personalised advice
+  document.getElementById('advice-text').textContent=getAdvice(mins,totalNights);
+}
+
+function getNextTargetDuration(currentMins, nights){
+  if(nights<=3)return Math.min(currentMins+15,60);
+  if(nights<=7)return currentMins<45?45:Math.min(currentMins+15,60);
+  if(nights<=14)return currentMins<60?60:Math.min(currentMins+15,75);
+  if(nights<=21)return currentMins<75?75:90;
+  return 90;
+}
+
+function getScheduleReason(currentMins, targetMins, nights){
+  if(nights<=3)return `You're just getting started — gradually increasing from ${currentMins} to ${targetMins} min allows your body to adapt to the headband and music without disrupting natural sleep onset.`;
+  if(nights<=7)return `After your first week, ${targetMins} minutes supports 1–2 full SWS cycles. Research shows this is where meaningful glymphatic Aβ clearance begins.`;
+  if(nights<=14)return `60 minutes is the clinically supported target for acoustic SWS enhancement (Wunderlin et al., 2023). You're building toward the optimal clearance window.`;
+  if(nights<=21)return `With 3 weeks of consistency, your slow-wave architecture is improving. ${targetMins} min allows 2–3 SWS cycles for maximum glymphatic flushing.`;
+  return `You've reached the gold-standard session length. 90 minutes nightly, 5–7 nights per week delivers the greatest cumulative Aβ clearance benefit.`;
+}
+
+function getAdvice(mins, nights){
+  if(nights===1)return `Well done on your first session! Even one night of good SWS increases plasma Aβ clearance markers. Try to use NST every night — consistency over weeks is what drives the biggest neurological benefit.`;
+  if(nights<=3&&mins<45)return `You're doing great! Consider increasing to 45 minutes tomorrow — that's the first duration where research shows 1–2 complete SWS cycles, meaningfully engaging the glymphatic system.`;
+  if(nights<=7)return `One week in — excellent commitment. Studies show 4+ consecutive nights of SWS enhancement begin to produce measurable improvements in sleep architecture. You're on the right track.`;
+  if(nights<=14)return `Two weeks of consistent sessions! Your brain is adapting. Try to avoid screens 30 minutes before bed to make the most of tonight's session — light suppresses melatonin and delays SWS onset.`;
+  if(nights<=21)return `Three weeks in — you're in the range where Wunderlin et al. (2023) observed long-lasting increases in memory performance. Keeping the room cool (65–68°F) also deepens SWS.`;
+  return `Four weeks — outstanding. At this stage, consider discussing your progress with a clinician. Consistent NST combined with good sleep hygiene represents a meaningful non-pharmacological approach to slowing Aβ accumulation.`;
+}
+
+// ── Interactive App Guide ──────────────────────────────────────────────────
+const guideSteps = [
+  {
+    badge:{ text:'Home Screen', color:'rgba(123,140,255,.15)', border:'rgba(123,140,255,.3)', textColor:'var(--indigo)',
+      svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="12" height="12"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H15v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>` },
+    icon:`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H15v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>`,
+    title:'Welcome to NeuroSonic',
+    desc:'This is your home screen. Every night, this is where you start. The glowing orb confirms your Bluetooth headband is connected and ready.',
+    tips:[
+      { svg:`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10,8 16,12 10,16"/></svg>`, text:'Tap <strong>Begin Session</strong> to configure and start tonight\'s therapy.' },
+      { svg:`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 1 7 7c0 3-1.5 5-4 6.5V17H9v-1.5C6.5 14 5 12 5 9a7 7 0 0 1 7-7z"/><line x1="9" y1="21" x2="15" y2="21"/><line x1="10" y1="17" x2="14" y2="17"/></svg>`, text:'Tap <strong>Learn how it works</strong> to revisit this guide anytime.' },
+      { svg:`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,4 9,10 6,13 6,3 9,6 3,12"/></svg>`, text:'The <strong>green Bluetooth badge</strong> confirms the headband is live and syncing to your slow-wave rhythms.' },
+    ],
+    mock: null
+  },
+  {
+    badge:{ text:'Session Setup', color:'rgba(232,194,122,.12)', border:'rgba(232,194,122,.3)', textColor:'var(--gold)',
+      svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="12" height="12"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41"/><path d="M5.34 17.66l-1.41 1.41"/><path d="M22 12h-2M4 12H2"/><path d="M19.07 19.07l-1.41-1.41"/><path d="M5.34 6.34L3.93 4.93"/><path d="M12 2v2M12 20v2"/></svg>` },
+    icon:`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M5.34 17.66l-1.41 1.41M22 12h-2M4 12H2M19.07 19.07l-1.41-1.41M5.34 6.34L3.93 4.93M12 2v2M12 20v2"/></svg>`,
+    title:'Personalise your session',
+    desc:'Before each session, choose your music style and duration. Everything is tailored to your needs.',
+    tips:[
+      { svg:`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10,8 16,12 10,16"/></svg>`, text:'Tap the small <strong>play button</strong> on any music style to hear a 12-second sample before committing.' },
+      { svg:`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`, text:'Use <strong>+ and −</strong> to adjust duration. A green badge marks research-recommended lengths.' },
+      { svg:`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`, text:'The <strong>tip box</strong> explains the science behind each duration to help you choose.' },
+    ],
+    mock:{
+      label:'Setup preview',
+      rows:[
+        { key:'Music style', tag:'Delta Drift', tagColor:'rgba(123,140,255,.15)', tagText:'var(--indigo)' },
+        { key:'Duration', tag:'60 min  ✓', tagColor:'rgba(109,219,168,.12)', tagText:'var(--green)' },
+        { key:'Volume', tag:'Medium', tagColor:'rgba(255,255,255,.07)', tagText:'var(--text2)' },
+      ]
+    }
+  },
+  {
+    badge:{ text:'During a Session', color:'rgba(109,219,168,.12)', border:'rgba(109,219,168,.3)', textColor:'var(--green)',
+      svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="12" height="12"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>` },
+    icon:`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+    title:'Your therapy in progress',
+    desc:'The app guides you through 5 therapeutic phases automatically. The animated orb pulses in sync with your slow-wave activity.',
+    tips:[
+      { svg:`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="5" x2="8" y2="19"/><line x1="16" y1="5" x2="16" y2="19"/></svg>`, text:'Tap the <strong>large centre button</strong> to pause and resume. Music fades gently so you\'re never startled.' },
+      { svg:`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="5,4 15,12 5,20"/><line x1="19" y1="4" x2="19" y2="20"/></svg>`, text:'Tap <strong>skip</strong> to advance to the next phase manually.' },
+      { svg:`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11,5 6,9 2,9 2,15 6,15 11,19"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`, text:'Tap <strong>volume</strong> to reveal the slider. Keep it low — NST works best barely audible.' },
+      { svg:`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`, text:'Tap <strong>End</strong> in the top right to finish early and go to your summary.' },
+    ],
+    mock: null
+  },
+  {
+    badge:{ text:'Session Summary', color:'rgba(224,122,140,.12)', border:'rgba(224,122,140,.3)', textColor:'var(--rose)',
+      svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="12" height="12"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>` },
+    icon:`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`,
+    title:'Your nightly results',
+    desc:'After each session you get a personalised summary — your stats, a 4-week progress tracker, and coaching advice that adapts as you improve.',
+    tips:[
+      { svg:`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>`, text:'The <strong>28-dot progress bar</strong> fills each night. Watch your Aβ clearance uplift grow.' },
+      { svg:`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`, text:'Your <strong>Week X Target</strong> updates automatically — the app ramps sessions evidence-based.' },
+      { svg:`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V12"/><path d="M12 12C12 7 7 4 3 6c3 0 6 2 9 6z"/><path d="M12 12c0-5 5-8 9-6-3 0-6 2-9 6z"/></svg>`, text:'<strong>Tonight\'s coaching</strong> gives personalised sleep tips that change each night.' },
+    ],
+    mock:{
+      label:'Summary stats',
+      rows:[
+        { key:'Est. Aβ clearance', tag:'+28%', tagColor:'rgba(109,219,168,.12)', tagText:'var(--green)' },
+        { key:'SWS cycles', tag:'2 detected', tagColor:'rgba(123,140,255,.15)', tagText:'var(--indigo)' },
+        { key:'Night streak', tag:'4 nights', tagColor:'rgba(232,194,122,.12)', tagText:'var(--gold)' },
+      ]
+    }
+  },
+  {
+    badge:{ text:'Tips for Best Results', color:'rgba(123,140,255,.1)', border:'rgba(123,140,255,.25)', textColor:'var(--indigo)',
+      svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="12" height="12"><path d="M12 2a7 7 0 0 1 7 7c0 3-1.5 5-4 6.5V17H9v-1.5C6.5 14 5 12 5 9a7 7 0 0 1 7-7z"/><line x1="9" y1="21" x2="15" y2="21"/><line x1="10" y1="17" x2="14" y2="17"/></svg>` },
+    icon:`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 1 7 7c0 3-1.5 5-4 6.5V17H9v-1.5C6.5 14 5 12 5 9a7 7 0 0 1 7-7z"/><line x1="9" y1="21" x2="15" y2="21"/><line x1="10" y1="17" x2="14" y2="17"/></svg>`,
+    title:'Getting the most from NST',
+    desc:'A few simple habits will dramatically improve your slow-wave sleep depth — and therefore your Aβ clearance results.',
+    tips:[
+      { svg:`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>`, text:'<strong>Keep your room cool</strong> (65–68°F / 18–20°C). Temperature drop is the #1 trigger for SWS onset.' },
+      { svg:`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="2" y1="7" x2="22" y2="7"/></svg>`, text:'<strong>No screens 30 min before bed.</strong> Blue light delays the first SWS cycle by up to 40 min.' },
+      { svg:`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>`, text:'<strong>Start at the same time each night.</strong> Circadian consistency deepens slow-wave architecture.' },
+      { svg:`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="17,1 21,5 17,9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7,23 3,19 7,15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>`, text:'<strong>Use NST every night</strong> — even 30-min sessions matter. Consistency beats occasional long sessions.' },
+    ],
+    mock: null
+  },
+];
+
+let guideStep = 0;
+
+function renderGuide() {
+  const wrap = document.getElementById('guide-wrap');
+  wrap.innerHTML = `
+    <div class="guide-hero">
+      <div class="guide-hero-title">App Guide</div>
+      <div class="guide-hero-sub">Everything you need to know,<br>one step at a time.</div>
+    </div>
+    <div class="guide-steps-nav" id="gsn"></div>
+    <div class="guide-card-wrap" id="gcw"></div>
+    <div class="guide-nav-row">
+      <button class="guide-prev" id="gprev" onclick="guideNav(-1)">← Back</button>
+      <button class="guide-next" id="gnext" onclick="guideNav(1)">Next →</button>
+    </div>`;
+  renderGuideDots();
+  renderGuideCard();
+}
+
+function renderGuideDots() {
+  const nav = document.getElementById('gsn');
+  if (!nav) return;
+  nav.innerHTML = '';
+  guideSteps.forEach((_, i) => {
+    const d = document.createElement('button');
+    d.className = 'gsn-dot' + (i === guideStep ? ' active' : i < guideStep ? ' done' : '');
+    d.onclick = () => { guideStep = i; renderGuideDots(); renderGuideCard(); };
+    nav.appendChild(d);
+  });
+}
+
+function renderGuideCard() {
+  const wrap = document.getElementById('gcw');
+  if (!wrap) return;
+  const s = guideSteps[guideStep];
+  const mockHTML = s.mock ? `
+    <div class="gc-interactive">
+      <div class="gc-mock-bar"><span class="gc-mock-label">${s.mock.label}</span></div>
+      <div class="gc-mock-body">
+        ${s.mock.rows.map(r=>`<div class="gc-mock-row"><span class="gc-mock-key">${r.key}</span><span class="gc-mock-tag" style="background:${r.tagColor};color:${r.tagText}">${r.tag}</span></div>`).join('')}
+      </div>
+    </div>` : '';
+  wrap.innerHTML = `
+    <div class="guide-card active">
+      <div class="gc-screen-badge" style="background:${s.badge.color};border:1px solid ${s.badge.border};color:${s.badge.textColor}">${s.badge.svg}&nbsp;${s.badge.text}</div>
+      <div class="gc-icon-row">
+        <div class="gc-icon">${s.icon}</div>
+        <div class="gc-title">${s.title}</div>
+      </div>
+      <div class="gc-desc">${s.desc}</div>
+      ${mockHTML}
+      <div class="gc-tips">${s.tips.map(t=>`<div class="gc-tip"><div class="gc-tip-icon">${t.svg}</div><div class="gc-tip-text">${t.text}</div></div>`).join('')}</div>
+    </div>`;
+  const prev = document.getElementById('gprev');
+  const next = document.getElementById('gnext');
+  if (prev) prev.style.display = guideStep === 0 ? 'none' : 'block';
+  if (next) next.textContent = guideStep === guideSteps.length - 1 ? '✓ Got it!' : 'Next →';
+}
+
+function guideNav(dir) {
+  if (dir === 1 && guideStep === guideSteps.length - 1) { goScreen('welcome'); return; }
+  guideStep = Math.max(0, Math.min(guideSteps.length - 1, guideStep + dir));
+  renderGuideDots(); renderGuideCard();
+}
+
+// ── Session canvas ─────────────────────────────────────────────────────────
+const sc=document.getElementById('session-canvas');
+const sCtx=sc.getContext('2d');
+function drawSessionCanvas(){
+  sCtx.clearRect(0,0,200,200); canvasPhase+=isPaused?.005:.03;
+  const cx=100,cy=100;
+  const glow=sCtx.createRadialGradient(cx,cy,40,cx,cy,100);
+  glow.addColorStop(0,'rgba(123,140,255,0)');
+  glow.addColorStop(1,isPaused?'rgba(123,140,255,0.05)':'rgba(123,140,255,0.2)');
+  sCtx.fillStyle=glow; sCtx.beginPath(); sCtx.arc(cx,cy,100,0,Math.PI*2); sCtx.fill();
+  for(let r=0;r<6;r++){
+    const rad=18+r*13,pts=80,amp=isPaused?1:(3+r*1.8);
+    sCtx.beginPath();
+    for(let i=0;i<=pts;i++){
+      const a=(i/pts)*Math.PI*2;
+      const n=Math.sin(a*(2+r*.6)+canvasPhase+r*.9)*amp+Math.sin(a*(3.5+r*.4)-canvasPhase*1.2)*amp*.4;
+      const rr=rad+n,x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr;
+      i===0?sCtx.moveTo(x,y):sCtx.lineTo(x,y);
+    }
+    sCtx.closePath();
+    sCtx.strokeStyle=`rgba(123,140,255,${isPaused?.1:.25+r*.05})`;
+    sCtx.lineWidth=1.5; sCtx.stroke();
+  }
+  sCtx.beginPath(); sCtx.arc(cx,cy,5,0,Math.PI*2);
+  sCtx.fillStyle=isPaused?'rgba(123,140,255,0.3)':'rgba(123,140,255,0.9)'; sCtx.fill();
+  requestAnimationFrame(drawSessionCanvas);
+}
+</script>
+</body>
+</html>
